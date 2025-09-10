@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>المتجر الخرافي V2 — فاتح/داكن ومزيج ألوان</title>
+<style>
+  :root{
+    --bg1: #fffdf9;
+    --bg2: #f6f3ee;
+    --card: #ffffff;
+    --muted: #6b6b6b;
+    --glass: rgba(255,255,255,0.6);
+    --accent1: #ff6b6b; /* coral */
+    --accent2: #6b8cff; /* sky-blue */
+    --accent3: #ffd166; /* gold */
+    --shadow: 0 10px 30px rgba(10,10,10,0.08);
+    --radius: 14px;
+    --text: #1f1f1f;
+    --glass-border: rgba(0,0,0,0.06);
+  }
+  /* Dark mode variables (will be toggled on .dark) */
+  .dark{
+    --bg1: #0f1724;
+    --bg2: linear-gradient(180deg, rgba(10,14,20,0.7), rgba(15,23,36,0.9));
+    --card: #0b1220;
+    --muted: #9aa3b2;
+    --glass: rgba(255,255,255,0.03);
+    --accent1: #ff7a7a;
+    --accent2: #7fb3ff;
+    --accent3: #f6c85f;
+    --shadow: 0 10px 30px rgba(0,0,0,0.5);
+    --radius: 14px;
+    --text: #e6eef8;
+    --glass-border: rgba(255,255,255,0.04);
+  }
+
+  /* Basic reset */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg,var(--bg1), var(--bg2));
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-y:scroll;
+    transition:background .5s ease, color .3s ease;
+  }
+
+  /* Parallax background layer */
+  .parallax-bg{
+    pointer-events:none;
+    position:fixed;
+    inset:0;
+    background: radial-gradient(circle at 10% 20%, rgba(255, 215, 102, 0.08), transparent 10%),
+                radial-gradient(circle at 90% 80%, rgba(107, 136, 255, 0.06), transparent 10%),
+                radial-gradient(circle at 50% 50%, rgba(255, 107, 107, 0.04), transparent 5%);
+    filter: blur(20px);
+    transform: translateZ(0);
+    z-index:0;
+    transition:transform .15s linear;
+  }
+
+  /* container */
+  .wrap{ position:relative; max-width:1200px; margin:28px auto; padding:18px; z-index:10; }
+
+  /* Header */
+  header.app{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin-bottom:18px;
+  }
+  .brand{ display:flex; gap:12px; align-items:center; }
+  .logo{
+    width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(135deg, var(--accent2), var(--accent1));
+    color:white; font-weight:800; font-size:18px; box-shadow:var(--shadow);
+  }
+  .brand h1{ margin:0; font-size:1.1rem; }
+  .controls{ display:flex; gap:10px; align-items:center; }
+
+  .btn{
+    border:none; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700;
+    background:linear-gradient(90deg,var(--accent3), var(--accent1)); color:#0b1220; box-shadow: var(--shadow);
+  }
+  .ghost{
+    background:transparent; border:1px solid var(--glass-border); padding:8px 12px; border-radius:10px; cursor:pointer;
+    color:var(--text);
+  }
+
+  /* hero */
+  .hero{
+    display:grid; grid-template-columns: 1fr 420px; gap:22px; align-items:center; margin-bottom:18px;
+  }
+  .hero-card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+    border-radius:20px; padding:26px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+    border: 1px solid var(--glass-border);
+  }
+  .dark .hero-card{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); }
+
+  .hero-left h2{ margin:0 0 8px; font-size:1.9rem; }
+  .hero-left p{ margin:0 0 12px; color:var(--muted); }
+
+  /* preview small cards */
+  .preview-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:10px; }
+  .mini{ border-radius:10px; overflow:hidden; height:90px; box-shadow:0 8px 24px rgba(0,0,0,0.08); border:1px solid var(--glass-border); }
+  .mini img {
+  width: 100%;
+  height: 100px;   /* عدل الطول حسب ما تحب */
+  object-fit: contain;
+  background: #fff;
+  display: block;
+  border-radius: 5px;
+}
+
+
+  /* nav */
+  .nav{ display:flex; gap:10px; justify-content:center; margin:18px 0; }
+  .nav button{ background:var(--card); padding:10px 16px; border-radius:12px; border:1px solid var(--glass-border); cursor:pointer; font-weight:700; }
+
+  /* filter row */
+  .filters{ display:flex; gap:10px; align-items:center; justify-content:center; margin-bottom:18px; flex-wrap:wrap; }
+  .filters select, .filters input{ padding:8px 10px; border-radius:8px; border:1px solid var(--glass-border); background:var(--card); min-width:120px; }
+
+  /* gallery */
+  .gallery{ display:grid; grid-template-columns: repeat(3,1fr); gap:18px; margin-bottom:40px; }
+  .card{
+    background:var(--card); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--glass-border);
+    transform-style: preserve-3d; transition: transform .35s ease, box-shadow .35s ease;
+  }
+  .card:hover{ transform: translateY(-8px) rotateX(2deg) rotateY(2deg); box-shadow:0 20px 40px rgba(0,0,0,0.18); }
+  .card img {
+  width: 100%;
+  height: 220px;   /* ممكن تكبر الرقم ده عشان الطول يزيد */
+  object-fit: contain;
+  background: #fff; /* لون الخلفية حوالين الصورة */
+  display: block;
+  border-radius: 8px;
+}
+
+  .card .body{ padding:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .card .title{ font-weight:800; font-size:1rem; color:var(--text); }
+  .card .meta{ color:var(--muted); font-size:0.9rem; }
+  .card .actions{ padding:12px; display:flex; gap:10px; align-items:center; justify-content:space-between; }
+
+  /* cart icon fixed */
+  .cart-fixed{ position:fixed; left:20px; bottom:20px; width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,var(--accent1),var(--accent2)); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,0.25); cursor:pointer; z-index:40; }
+  .cart-fixed svg{ width:30px; height:30px; color:white; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.3)); }
+  .cart-badge{ position:absolute; top:-8px; left:-8px; background:var(--accent3); color:#0b1220; border-radius:50%; width:30px; height:30px; display:flex; align-items:center; justify-content:center; font-weight:800; }
+
+  /* modal */
+  .modal{
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:80;
+  }
+  .modal.open{ display:flex; }
+  .modal .sheet{
+    width:92%; max-width:760px; background:var(--card); border-radius:14px; padding:18px; box-shadow:0 30px 80px rgba(0,0,0,0.4); border:1px solid var(--glass-border);
+  }
+  .modal h3{ margin:0 0 10px; }
+  .cart-list{ max-height:380px; overflow:auto; margin-bottom:12px; }
+  .cart-row{ display:flex; gap:12px; align-items:center; padding:8px 0; border-bottom:1px dashed var(--glass-border); }
+  .cart-row img{ width:72px; height:72px; object-fit:cover; border-radius:10px; }
+  .cart-row .info{ flex:1; }
+  .qty{ display:flex; gap:8px; align-items:center; }
+  .qty button{ padding:6px 10px; border-radius:8px; border:1px solid var(--glass-border); background:transparent; cursor:pointer; }
+
+  /* toast */
+  .toast{ position:fixed; right:20px; bottom:100px; background:rgba(20,20,20,0.9); color:white; padding:12px 16px; border-radius:10px; z-index:90; display:none; box-shadow:0 10px 30px rgba(0,0,0,0.6); }
+
+  /* checkout */
+  .checkout-form input{ width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--glass-border); margin-bottom:10px; }
+
+  /* footer */
+  footer{ text-align:center; color:var(--muted); padding:24px 10px; }
+
+  /* responsive */
+  @media (max-width:1000px){
+    .hero{ grid-template-columns: 1fr; }
+    .gallery{ grid-template-columns: repeat(2,1fr); }
+  }
+  @media (max-width:600px){
+    .gallery{ grid-template-columns: 1fr; }
+    .wrap{ padding:12px; }
+  }
+
+  /* reveal (lazy) */
+  .reveal{ opacity:0; transform:translateY(10px); transition:all .6s cubic-bezier(.2,.9,.3,1); }
+  .reveal.show{ opacity:1; transform:none; }
+
+</style>
+</head>
+<body>
+
+<!-- Parallax background -->
+<div class="parallax-bg" id="parallax"></div>
+
+<div class="wrap">
+
+  <!-- header -->
+  <header class="app">
+    <div class="brand">
+      <div class="logo">MK</div>
+      <div>
+        <h1>المتجر الخرافي</h1>
+        <div style="color:var(--muted); font-size:0.85rem;">مزيج ألوان عصري — تجربة سحرية</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="themeToggle" class="ghost" title="تبديل الوضع">وضع</button>
+      <button id="loginBtn" class="ghost">دخول / تسجيل</button>
+      <button id="tryBtn" class="btn">تجربة الموقع</button>
+    </div>
+  </header>
+
+  <!-- hero -->
+  <section class="hero">
+    <div class="hero-card reveal" id="heroCard">
+      <div class="hero-left">
+        <h2>أهلاً بك في عالم الموضة الخرافي</h2>
+        <p>تصفح تشكيلاتنا المختارة — جودة، أناقة وتجربة مستخدم سلسة. اضغط تجربة لتبدأ الآن.</p>
+        <div style="display:flex; gap:12px; margin-top:12px;">
+          <button id="startTry" class="btn">ابدأ التجربة</button>
+          <button id="startShop" class="ghost">تسوق الآن</button>
+        </div>
+      </div>
+      <aside>
+        <div class="preview-grid">
+          <div class="mini"><img src="img/قسم الرجال/z (5).jpg" alt=""></div>
+          <div class="mini"><img src="img/قسم الرجال/z (2).jpg" alt=""></div>
+          <div class="mini"><img src="img/قسم الاطفال/r (9).jpg" alt=""></div>
+          <div class="mini"><img src="img/قسم الاطفال/r (11).jpg" alt=""></div>
+          <div class="mini"><img src="img/قسم النساااء/k.jpg" alt=""></div>
+          <div class="mini"><img src="img/قسم النساااء/k (9).jpg" alt=""></div>
+      
+
+      </aside>
+    </div>
+  </section>
+
+  <!-- nav -->
+  <nav class="nav reveal" id="mainNav" style="display:none;">
+    <button data-cat="women">نساء</button>
+    <button data-cat="men">رجال</button>
+    <button data-cat="children">أطفال</button>
+  </nav>
+
+  <!-- filters -->
+  <div class="filters reveal" id="filters" style="display:none;">
+    <select id="filterColor"><option value="">اللون (الكل)</option><option>أحمر</option><option>أزرق</option><option>أسود</option><option>بني</option></select>
+    <input id="minPrice" type="number" placeholder="سعر أدنى" min="0">
+    <input id="maxPrice" type="number" placeholder="سعر أعلى" min="0">
+    <select id="sortBy"><option value="">ترتيب</option><option value="price-desc">السعر: منخفض → عالي</option><option value="price-asc">السعر: عالي → منخفض</option></select>
+    <button id="applyFilter" class="ghost">تطبيق</button>
+    <button id="resetFilter" class="ghost">إعادة</button>
+  </div>
+
+  <!-- gallery container -->
+  <section id="gallerySection" style="display:none;">
+    <h2 id="catTitle" style="text-align:center; margin-bottom:12px;">التشكيلة</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <footer class="reveal" style="margin-top:30px;">
+    © 2025 — المتجر الخرافي. جميع الحقوق محفوظة.
+  </footer>
+</div>
+
+<!-- cart fixed icon -->
+<div class="cart-fixed" id="cartFixed" title="عربة التسوق (انقر)"><svg viewBox="0 0 24 24"><path fill="white" d="M7 4V2H4v2H2v2h1l1 12h14l1-12h1V4h-2V2h-3v2H7z"/></svg>
+  <div class="cart-badge" id="cartCount">0</div>
+</div>
+
+<!-- cart modal -->
+<div class="modal" id="cartModal" aria-hidden="true">
+  <div class="sheet">
+    <h3>عربة التسوق</h3>
+    <div class="cart-list" id="cartList"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      <div style="font-weight:800">الإجمالي: <span id="cartTotal">0</span> ج.م</div>
+      <div style="display:flex; gap:8px;">
+        <button id="clearCart" class="ghost">تفريغ</button>
+        <button id="proceedCheckout" class="btn">الدفع (تجريبي)</button>
+      </div>
+    </div>
+    <div style="margin-top:12px; text-align:left;">
+      <button id="closeCart" class="ghost">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- checkout modal -->
+<div class="modal" id="checkoutModal" aria-hidden="true">
+  <div class="sheet">
+    <h3>إتمام الطلب (محاكاة الدفع)</h3>
+    <div style="color:var(--muted); margin-bottom:6px;">المجموع: <strong id="checkoutSum">0</strong> ج.م</div>
+    <div class="checkout-form">
+      <input id="cardName" placeholder="اسم صاحب البطاقة" />
+      <input id="cardNum" placeholder="xxxx xxxx xxxx xxxx" maxlength="19" />
+      <div style="display:flex; gap:8px;">
+        <input id="cardExp" placeholder="MM/YY" />
+        <input id="cardCvv" placeholder="CVV" maxlength="4" />
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button id="payNow" class="btn" style="flex:1">ادفع الآن (تجريبي)</button>
+        <button id="cancelPay" class="ghost" style="flex:1">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- login/register modal -->
+<div class="modal" id="authModal" aria-hidden="true">
+  <div class="sheet">
+    <h3 id="authTitle">تسجيل / دخول</h3>
+    <div id="authBody">
+      <div style="margin-bottom:12px;">
+        <input id="authEmail" placeholder="البريد الإلكتروني" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--glass-border); margin-bottom:8px;">
+        <input id="authPass" type="password" placeholder="كلمة المرور" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--glass-border);">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button id="authLogin" class="btn">دخول</button>
+        <button id="authRegister" class="ghost">تسجيل</button>
+      </div>
+      <div style="color:var(--muted); font-size:0.9rem; margin-top:8px;">(يمكنك استخدام أي بيانات أو إنشاء حساب تجريبي)</div>
+    </div>
+    <div style="margin-top:12px; text-align:left;">
+      <button id="closeAuth" class="ghost">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===========================
+   بيانات: 12 منتجات لكل قسم
+   كل عنصر: id, name, price, color, img
+   =========================== */
+const women = [
+  {id:'w1', name:'بنطلون اسود مخطط', price:420, color:'اسود', img:'img/قسم النساااء/k.jpg', desc:'بنطلون اسود مخطط انيق و مريح للارتداء اليومي.'},
+  {id:'w2', name:'جاكيت جينز', price:800, color:'ازرق', img:'img/قسم النساااء/k (2).jpg', desc:'جاكيت جينز ازرق مريح و مناسب للاجواء الشنويه'},
+  {id:'w3', name:'جامب سوت', price:1245, color:'أزرق', img:'img/قسم النساااء/k (3).jpg', desc:'جامب سوت ازرق انيق للمناسبات و الحفلات'},
+  {id:'w4', name:'جاكيت جلد', price:750, color:'اسود', img:'img/قسم النساااء/k (4).jpg', desc:'جاكيت جلد اسود مناسب لاماكن العمل و الاجواء الشتويه'},
+  {id:'w5', name:'فستان دانتيل اصفر', price:2500, color:'اصفر', img:'img/قسم النساااء/k (5).jpg', desc:'فستان دانتيل اصفر فاخر لإطلالة جذابة في المناسبات الخاصة.'},
+  {id:'w6', name:'سويت شيرت احمر', price:550, color:'احمر', img:'img/قسم النساااء/k (6).jpg', desc:'سويت شيرت احمر مصنوع من القطن مريح للارتداء اليومي و الاجواء الشتويه'},
+  {id:'w7', name:'فستان كلاسيك', price:1200, color:'رصاصي', img:'img/قسم النساااء/k (7).jpg', desc:'فستان كلاسيك قصير مناسب للحفلات و السهرات و الاجواء الصيفيه'},
+  {id:'w8', name:'سوت جينز', price:850, color:'ازرق', img:'img/قسم النساااء/k (8).jpg', desc:'سوت جينز خفيفه و مريحه االاستخدام اليومي و مناسبه للاجواء الصيفيه'},
+  {id:'W9', name:'بلوفر صوف', price:520, color:'بيج', img:'img/قسم النساااء/k (9).jpg', desc:'بلوفر صوف بيج دافئ و مريح للاجواء الشتويه'},
+  {id:'w10', name:'جاكيت اسود ملكي', price:1500, color:'اسود', img:'img/قسم النساااء/k (10).jpg', desc:'جاكيت اسود ملكي مناسب للحفلات الملكيه و الاجواء الشتويه'},
+  {id:'w11', name:'بليزر اوفر سايز', price:950, color:'ابيض', img:'img/قسم النساااء/k (11).jpg', desc:'بليزر اوفر سايز مليح و مناسب لحفالت العرس و السهرات '},
+  {id:'w12', name:'بلوفر صوف', price:800, color:'ابيض', img:'img/قسم النساااء/k (12).jpg', desc:'بلوفر صوف ابيض مناسب للاجواء الشتويه'}
+];
+
+
+const men = [
+  {id:'m1', name:'سويت شيرت', price:1200, color:'اخضر', img:'img/قسم الرجال/z.jpg', desc:'سويت شيرت أخضر أنيق ومريح للارتداء اليومي.'},
+  {id:'m2', name:'جزمه كلاسيك', price:1150, color:'بني', img:'img/قسم الرجال/z (2).jpg', desc:'بدلة زرقاء رسمية بتصميم عصري تمنحك مظهراً واثقاً وأنيقاً.'},
+  {id:'m3', name:'بادي رجالي', price:1100, color:'اخضر', img:'img/قسم الرجال/z (3).jpg', desc:'بدلة رمادية فاتحة مناسبة للعمل والمناسبات النهارية الرسمية.'},
+  {id:'m4', name:'ايس كاب', price:1300, color:'اخضر', img:'img/قسم الرجال/z (4).jpg', desc:'بدلة سوداء فاخرة بخامة عالية الجودة لإطلالة كلاسيكية مميزة.'},
+  {id:'m5', name:'كوتشي سبورت', price:1250, color:'ابيض', img:'img/قسم الرجال/z (5).jpg', desc:'بدلة كحلي أنيقة بتصميم حديث مناسبة للسهرات الرسمية.'},
+  {id:'m6', name:'بدله افراح', price:1180, color:'اسود', img:'img/قسم الرجال/z (6).jpg', desc:'بدلة رمادية داكنة بخطوط أنيقة مثالية للإطلالات العملية.'},
+  {id:'m7', name:'بليزر رجالي', price:1220, color:'اصفر', img:'img/قسم الرجال/z (7).jpg', desc:'بدلة زرقاء داكنة بتصميم إيطالي عصري تناسب المناسبات الفاخرة.'},
+  {id:'m8', name:'طقم كلاسيك', price:1080, color:'اسود و ابيض', img:'img/قسم الرجال/z (8).jpg', desc:'بدلة بيج كلاسيكية بخامة قطنية مثالية للأجواء الصيفية.'},
+  {id:'m9', name:'جاكيت جلد', price:1350, color:'اخضر', img:'img/قسم الرجال/z (9).jpg', desc:'بدلة سوداء سهرة بخطوط حادة تمنحك مظهراً رسمياً راقياً.'},
+  {id:'m10', name:'جاكيت صوف', price:1120, color:'اصفر', img:'img/قسم الرجال/z (10).jpg', desc:'بدلة رمادية رسمية أنيقة تناسب الاجتماعات والمناسبات العملية.'},
+  {id:'m11', name:'سويت شيرت', price:1270, color:'اسود', img:'img/قسم الرجال/z (11).jpg', desc:'بدلة كحلي عصرية بقصة ضيقة لإطلالة شبابية حديثة.'},
+  {id:'m12', name:'جاكيت صوف ', price:1190, color:'اصفر', img:'img/قسم الرجال/z (12).jpg', desc:'بدلة سوداء كلاسيكية بخامة فاخرة مثالية لكل المناسبات الرسمية.'}
+];
+
+const kids = [
+  {id:'c1', name:'طقم أطفال أصفر', price:140, color:'أصفر', img:'img/قسم الاطفال/r.jpg', desc:'طقم أطفال صيفي باللون الأصفر المشرق مثالي للارتداء اليومي.'},
+  {id:'c2', name:'فستان أطفال وردي', price:160, color:'وردي', img:'img/قسم الاطفال/r (2).jpg', desc:'فستان أطفال وردي أنيق بخامة مريحة يناسب الحفلات الصغيرة.'},
+  {id:'c3', name:'بدلة أطفال رسمية', price:200, color:'رمادي', img:'img/قسم الاطفال/r (3).jpg', desc:'بدلة أطفال رسمية أنيقة تناسب المناسبات الخاصة.'},
+  {id:'c4', name:'بلوزة كاجوال ملونة', price:120, color:'ملون', img:'img/قسم الاطفال/r (4).jpg', desc:'بلوزة أطفال كاجوال برسومات مرحة تناسب الخروجات اليومية.'},
+  {id:'c5', name:'جاكيت أطفال شتوي', price:250, color:'أزرق', img:'img/قسم الاطفال/r (5).jpg', desc:'جاكيت أطفال شتوي مبطن بالقطن للحماية من البرد.'},
+  {id:'c6', name:'تيشيرت أطفال أبيض', price:90, color:'أبيض', img:'img/قسم الاطفال/r (6).jpg', desc:'تيشيرت أطفال أبيض بسيط ومريح للخروجات الصيفية.'},
+  {id:'c7', name:'فستان أطفال مزهر', price:170, color:'ملون', img:'img/قسم الاطفال/r (7).jpg', desc:'فستان أطفال مطبوع بالزهور لإطلالة رقيقة في المناسبات.'},
+  {id:'c8', name:'طقم أطفال رياضي', price:180, color:'رمادي', img:'img/قسم الاطفال/r (8).jpg', desc:'طقم رياضي عملي للأطفال مناسب للأنشطة اليومية.'},
+  {id:'c9', name:'جاكيت أطفال كاجوال', price:210, color:'بني', img:'img/قسم الاطفال/r (9).jpg', desc:'جاكيت كاجوال خفيف للأطفال يناسب الأجواء الخريفية.'},
+  {id:'c10', name:'فستان أطفال أزرق', price:150, color:'أزرق', img:'img/قسم الاطفال/r (10).jpg', desc:'فستان أطفال أزرق ناعم بتصميم بسيط وجذاب.'},
+  {id:'c11', name:'تيشيرت أطفال ملون', price:100, color:'ملون', img:'img/قسم الاطفال/r (11).jpg', desc:'تيشيرت أطفال برسومات كرتونية مرحة مفضل للصغار.'},
+  {id:'c12', name:'بدلة أطفال كحلي', price:230, color:'كحلي', img:'img/قسم الاطفال/r (12).jpg', desc:'بدلة أطفال كحلي أنيقة تناسب الحفلات والمناسبات الخاصة.'}
+];
+
+
+const trial = [women[0], women[1], men[0], men[1], kids[0], kids[1]];
+
+/* =========================
+   State and localStorage keys
+   ========================= */
+const CART_KEY = 'mk_cart_v2';
+const USER_KEY = 'mk_user_v2';
+let state = {
+  category: 'women',
+  filters: { color:'', min:0, max:Infinity, sort:'' },
+  cart: JSON.parse(localStorage.getItem(CART_KEY) || '[]'),
+  user: JSON.parse(localStorage.getItem(USER_KEY) || 'null'),
+};
+
+const el = {
+  parallax: document.getElementById('parallax'),
+  mainNav: document.querySelector('.nav'),
+  filters: document.getElementById('filters'),
+  gallerySection: document.getElementById('gallerySection'),
+  gallery: document.getElementById('gallery'),
+  catTitle: document.getElementById('catTitle'),
+  cartFixed: document.getElementById('cartFixed'),
+  cartCount: document.getElementById('cartCount'),
+  cartModal: document.getElementById('cartModal'),
+  cartList: document.getElementById('cartList'),
+  cartTotal: document.getElementById('cartTotal'),
+  toast: document.getElementById('toast'),
+  authModal: document.getElementById('authModal'),
+  authEmail: document.getElementById('authEmail'),
+  authPass: document.getElementById('authPass'),
+  authLogin: document.getElementById('authLogin'),
+  authRegister: document.getElementById('authRegister'),
+  authTitle: document.getElementById('authTitle'),
+  checkoutModal: document.getElementById('checkoutModal'),
+  checkoutSum: document.getElementById('checkoutSum'),
+};
+
+/* =======================
+   Utilities
+   ======================= */
+function showToast(msg, time=2200){
+  el.toast.textContent = msg;
+  el.toast.style.display = 'block';
+  el.toast.style.opacity = '1';
+  setTimeout(()=>{ el.toast.style.opacity='0'; setTimeout(()=> el.toast.style.display='none',300); }, time);
+}
+function format(n){ return new Intl.NumberFormat('ar-EG').format(n); }
+
+/* =======================
+   Theme toggle (light/dark)
+   ======================= */
+const themeToggle = document.getElementById('themeToggle');
+(function setupTheme(){
+  const saved = localStorage.getItem('mk_theme');
+  if(saved === 'dark') document.documentElement.classList.add('dark');
+  themeToggle.addEventListener('click', ()=>{
+    document.documentElement.classList.toggle('dark');
+    const isDark = document.documentElement.classList.contains('dark');
+    localStorage.setItem('mk_theme', isDark ? 'dark' : 'light');
+    showToast(isDark ? 'الوضع الداكن مفعل' : 'الوضع الفاتح مفعل');
+  });
+})();
+
+/* =======================
+   Parallax mouse move
+   ======================= */
+document.addEventListener('mousemove', (e)=>{
+  const w = window.innerWidth, h = window.innerHeight;
+  const x = (e.clientX - w/2) / w * 30;
+  const y = (e.clientY - h/2) / h * 30;
+  el.parallax.style.transform = `translate(${x}px, ${y}px)`;
+});
+
+/* =======================
+   Tilt effect for cards (delegated)
+   ======================= */
+document.addEventListener('pointermove', (e)=>{
+  const c = e.target.closest('.card');
+  document.querySelectorAll('.card').forEach(card=>{
+    if(card !== c) card.style.transform = '';
+  });
+  if(!c) return;
+  const rect = c.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  const dx = (e.clientX - cx) / rect.width;
+  const dy = (e.clientY - cy) / rect.height;
+  const rx = dy * -8;
+  const ry = dx * 8;
+  c.style.transform = `translateY(-8px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+});
+
+/* =======================
+   Filters & rendering
+   ======================= */
+const filterColor = document.getElementById('filterColor');
+const minPrice = document.getElementById('minPrice');
+const maxPrice = document.getElementById('maxPrice');
+const sortBy = document.getElementById('sortBy');
+const applyFilter = document.getElementById('applyFilter');
+const resetFilter = document.getElementById('resetFilter');
+
+function getActiveList(){
+  if(state.category === 'women') return women;
+  if(state.category === 'men') return men;
+  return kids;
+}
+
+function applyFilters(list){
+  const color = state.filters.color;
+  const min = Number(state.filters.min) || 0;
+  const max = Number(state.filters.max) || Infinity;
+  let out = list.filter(i=>{
+    if(color && i.color !== color) return false;
+    if(i.price < min) return false;
+    if(i.price > max) return false;
+    return true;
+  });
+  if(state.filters.sort === 'price-desc') out.sort((a,b)=>a.price - b.price);
+  if(state.filters.sort === 'price-asc') out.sort((a,b)=>b.price - a.price);
+  return out;
+}
+
+function renderGallery(){
+  el.gallery.innerHTML = '';
+  const raw = getActiveList();
+  const list = applyFilters(raw);
+  el.catTitle.textContent = state.category === 'women' ? 'قسم النساء' : state.category === 'men' ? 'قسم الرجال' : 'قسم الأطفال';
+  if(list.length === 0){
+    el.gallery.innerHTML = `<div style="padding:20px;color:var(--muted);text-align:center;">لا توجد نتائج للفلترة الحالية</div>`;
+    return;
+  }
+  list.forEach(item=>{
+    const d = document.createElement('div'); d.className = 'card reveal';
+    d.innerHTML = `
+      <img data-src="${item.img}" alt="${item.name}" class="lazy" />
+      <div class="body">
+        <div>
+          <div class="title">${item.name}</div>
+          <div class="meta">${item.color} • السعر: ${format(item.price)} ج.م</div>
+        </div>
+        <div style="min-width:120px; text-align:left;">
+          <div style="margin-bottom:8px; font-weight:800; color:var(--text)">${format(item.price)} ج.م</div>
+          <div class="actions">
+            <button class="btn add" data-id="${item.id}">أضف للسلة</button>
+            <button class="ghost details" data-id="${item.id}">تفاصيل</button>
+          </div>
+        </div>
+      </div>
+    `;
+    el.gallery.appendChild(d);
+  });
+  lazyLoad(); revealAll();
+}
+
+/* =======================
+   Lazy load images and reveal
+   ======================= */
+function lazyLoad(){
+  const imgs = document.querySelectorAll('img.lazy');
+  const io = new IntersectionObserver((entries, obs)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        const img = en.target;
+        img.src = img.dataset.src;
+        img.classList.remove('lazy');
+        obs.unobserve(img);
+      }
+    });
+  }, {rootMargin:'100px 0px'});
+  imgs.forEach(i=> io.observe(i));
+}
+function revealAll(){
+  document.querySelectorAll('.reveal').forEach((el,i)=>{
+    setTimeout(()=> el.classList.add('show'), i*60);
+  });
+}
+
+/* =======================
+   Cart logic (localStorage)
+   ======================= */
+function saveCart(){
+  localStorage.setItem(CART_KEY, JSON.stringify(state.cart));
+  updateCartUI();
+}
+function updateCartUI(){
+  el.cartCount.textContent = state.cart.reduce((s,i)=>s+i.qty,0);
+}
+function addToCartById(id){
+  const item = [...women, ...men, ...kids].find(x=>x.id===id);
+  if(!item) return;
+  const found = state.cart.find(c=>c.id===id);
+  if(found){ found.qty += 1; showToast('تم زيادة الكمية في العربة'); saveCart(); return; }
+  state.cart.push({id:item.id, name:item.name, price:item.price, img:item.img, qty:1});
+  saveCart();
+  showToast('أُضيف المنتج إلى العربة');
+}
+function removeFromCart(id){
+  state.cart = state.cart.filter(i=>i.id!==id);
+  saveCart();
+  renderCart();
+  showToast('حُذف المنتج');
+}
+function changeQty(id, delta){
+  const it = state.cart.find(i=>i.id===id);
+  if(!it) return;
+  it.qty = Math.max(1, it.qty + delta);
+  saveCart();
+  renderCart();
+}
+
+/* render cart modal */
+function renderCart(){
+  el.cartList.innerHTML = '';
+  if(state.cart.length === 0){
+    el.cartList.innerHTML = '<div style="text-align:center;color:var(--muted); padding:20px">العربة فارغة</div>';
+    el.cartTotal.textContent = '0';
+    return;
+  }
+  let total = 0;
+  state.cart.forEach(i=>{
+    total += i.price * i.qty;
+    const row = document.createElement('div'); row.className = 'cart-row';
+    row.innerHTML = `
+      <img src="${i.img}" alt="${i.name}" />
+      <div class="info">
+        <div style="font-weight:800">${i.name}</div>
+        <div style="color:var(--muted)">${format(i.price)} ج.م</div>
+      </div>
+      <div class="qty">
+        <button class="qty-minus" data-id="${i.id}">-</button>
+        <div style="min-width:34px; text-align:center;">${i.qty}</div>
+        <button class="qty-plus" data-id="${i.id}">+</button>
+        <button class="ghost" style="margin-left:8px;" data-id="${i.id}" onclick="removeFromCart('${i.id}')">إزالة</button>
+      </div>
+    `;
+    el.cartList.appendChild(row);
+  });
+  el.cartTotal.textContent = format(total);
+}
+
+/* =======================
+   Checkout simulation
+   ======================= */
+function openCheckout(){
+  if(state.cart.length === 0){ showToast('العربة فارغة'); return; }
+  const total = state.cart.reduce((s,i)=>s + i.price * i.qty, 0);
+  el.checkoutSum.textContent = format(total);
+  openModal(el.checkoutModal);
+}
+function simulatePay(){
+  // basic validate
+  const name = document.getElementById('cardName').value.trim();
+  const num = document.getElementById('cardNum').value.replace(/\s/g,'').trim();
+  const cvv = document.getElementById('cardCvv').value.trim();
+  if(!name || num.length < 12 || cvv.length < 3){
+    alert('أدخل بيانات بطاقة صحيحة (محاكاة)');
+    return;
+  }
+  if(confirm('محاكاة دفع ناجحة. تأكيد؟')){
+    state.cart = [];
+    saveCart();
+    closeModal(el.checkoutModal);
+    closeModal(el.cartModal);
+    renderCart();
+    showToast('تم الدفع (تجريبي). شكراً لك!');
+  }
+}
+
+/* =======================
+   Modal helpers
+   ======================= */
+function openModal(modal){ modal.classList.add('open'); modal.style.display='flex'; modal.setAttribute('aria-hidden','false'); }
+function closeModal(modal){ modal.classList.remove('open'); modal.style.display='none'; modal.setAttribute('aria-hidden','true'); }
+
+/* =======================
+   Auth (very simple)
+   ======================= */
+function openAuth(){ openModal(el.authModal); }
+function authLogin(){
+  const email = el.authEmail.value.trim(), pass = el.authPass.value.trim();
+  if(!email || !pass){ showToast('أدخل بيانات'); return; }
+  state.user = { email };
+  localStorage.setItem(USER_KEY, JSON.stringify(state.user));
+  showToast('تم تسجيل الدخول (تجريبي)');
+  closeModal(el.authModal);
+}
+function authRegister(){
+  // for demo simply accept
+  const em = el.authEmail.value.trim(), pw = el.authPass.value.trim();
+  if(!em || pw.length < 4){ showToast('استخدم بريد وكلمة مرور أقوى'); return; }
+  state.user = { email: em };
+  localStorage.setItem(USER_KEY, JSON.stringify(state.user));
+  showToast('تم إنشاء حساب (تجريبي)');
+  closeModal(el.authModal);
+}
+
+/* =======================
+   Event binding + initialization
+   ======================= */
+document.getElementById('startTry').addEventListener('click', ()=>{
+  document.getElementById('mainNav').style.display='flex';
+  document.getElementById('filters').style.display='flex';
+  document.getElementById('gallerySection').style.display='block';
+  state.category = 'women';
+  renderGallery();
+  showToast('وضع التجربة مفعل — تصفح وجرّب!');
+});
+document.getElementById('tryBtn').addEventListener('click', ()=> document.getElementById('startTry').click());
+
+document.getElementById('mainNav').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const cat = btn.dataset.cat;
+  if(cat){ state.category = cat; renderGallery(); }
+});
+
+document.addEventListener('click', (e)=>{
+  // add to cart
+  if(e.target.matches('.add')){ const id = e.target.dataset.id; addToCartById(id); renderCart(); openModal(el.cartModal); }
+  if(e.target.matches('.details')){ const id = e.target.dataset.id; const it = [...women,...men,...kids].find(x=>x.id===id); if(it) alert(`${it.name}\nالسعر: ${it.price} ج.م\nاللون: ${it.color}`); }
+  if(e.target.matches('.qty-minus')){ changeQty(e.target.dataset.id, -1); }
+  if(e.target.matches('.qty-plus')){ changeQty(e.target.dataset.id, 1); }
+});
+
+document.getElementById('cartFixed').addEventListener('click', ()=>{
+  renderCart();
+  openModal(el.cartModal);
+});
+document.getElementById('closeCart').addEventListener('click', ()=> closeModal(el.cartModal));
+document.getElementById('clearCart').addEventListener('click', ()=>{
+  if(confirm('تفريغ العربة؟')){ state.cart = []; saveCart(); renderCart(); showToast('تم تفريغ العربة'); }
+});
+document.getElementById('proceedCheckout').addEventListener('click', ()=> openCheckout());
+
+document.getElementById('applyFilter').addEventListener('click', ()=>{
+  state.filters.color = filterColor.value || '';
+  state.filters.min = minPrice.value || 0;
+  state.filters.max = maxPrice.value || Infinity;
+  state.filters.sort = sortBy.value || '';
+  renderGallery();
+});
+document.getElementById('resetFilter').addEventListener('click', ()=>{
+  filterColor.value=''; minPrice.value=''; maxPrice.value=''; sortBy.value='';
+  state.filters = { color:'', min:0, max:Infinity, sort:'' };
+  renderGallery();
+});
+
+/* auth modal buttons */
+document.getElementById('loginBtn').addEventListener('click', openAuth);
+el.authLogin.addEventListener('click', authLogin);
+el.authRegister.addEventListener('click', authRegister);
+document.getElementById('closeAuth').addEventListener('click', ()=> closeModal(el.authModal));
+
+/* checkout modal bindings */
+document.getElementById('payNow').addEventListener('click', simulatePay);
+document.getElementById('cancelPay').addEventListener('click', ()=> closeModal(el.checkoutModal));
+
+/* demo: start with hidden nav/filters */
+document.getElementById('mainNav').style.display='none';
+document.getElementById('filters').style.display='none';
+document.getElementById('gallerySection').style.display='none';
+
+/* initialize cart count and lazy reveal observers */
+(function init(){
+  updateCartUI();
+  // IntersectionObserver reveal for initial hero card
+  document.querySelectorAll('.reveal').forEach((el)=> setTimeout(()=>el.classList.add('show'), 120));
+})();
+</script>
+</body>
+</html>
